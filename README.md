@@ -16,6 +16,8 @@ The main objective is to understand and implement fundamental physics principles
 - Detect ground collisions.
 - Implement multiple platform collision detection.
 - Understand player movement and landing behavior.
+- 🎥 Gameplay Demo
+Watch my C++ 2d game in action:https://drive.google.com/file/d/1LIQuYusiVCoaBOPdjquy924DYT4huixD/view?usp=drivesdk
 
 ## ⚙️ Technologies Used
 
