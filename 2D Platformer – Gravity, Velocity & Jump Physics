@@ -1,0 +1,172 @@
+? nope
+```cpp
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+// Platform structure
+struct Platform {
+    double x;
+    double y;
+    double width;
+};
+
+// Player structure
+struct Player {
+    double x = 80;
+    double y = 150;
+
+    double width = 20;
+    double height = 20;
+
+    double velocityY = 0;
+
+    double gravity = 9.8;
+    double jumpStrength = -35;
+
+    bool isGrounded = false;
+};
+
+// Game settings
+const double GROUND_Y = 300;
+const double DT = 0.1;
+
+// Jump function
+void jump(Player &p) {
+    if (p.isGrounded) {
+        p.velocityY = p.jumpStrength;
+        p.isGrounded = false;
+        cout << "Jumping!\n";
+    }
+}
+
+// Player physics and collision
+void updatePhysics(Player &p,
+                   const vector<Platform> &platforms,
+                   double dt) {
+
+    double previousBottom = p.y + p.height;
+
+    // Apply gravity
+    p.velocityY += p.gravity * dt;
+
+    // Update vertical position
+    p.y += p.velocityY * dt;
+
+    double currentBottom = p.y + p.height;
+
+    // Assume player is airborne until collision is detected
+    p.isGrounded = false;
+
+    // Ground collision
+    if (p.velocityY >= 0 && currentBottom >= GROUND_Y) {
+
+        p.y = GROUND_Y - p.height;
+        p.velocityY = 0;
+        p.isGrounded = true;
+    }
+
+    // Check all platforms
+    for (const Platform &platform : platforms) {
+
+        bool horizontalOverlap =
+            p.x + p.width > platform.x &&
+            p.x < platform.x + platform.width;
+
+        bool landed =
+            p.velocityY >= 0 &&
+            previousBottom <= platform.y &&
+            currentBottom >= platform.y;
+
+        if (horizontalOverlap && landed) {
+
+            p.y = platform.y - p.height;
+            p.velocityY = 0;
+            p.isGrounded = true;
+
+            break;
+        }
+    }
+}
+
+// Display player information
+void display(const Player &p) {
+
+    cout << "\n----------------------\n";
+
+    cout << "Player X: " << p.x << endl;
+    cout << "Player Y: " << p.y << endl;
+    cout << "Velocity: " << p.velocityY << endl;
+
+    cout << "Status: ";
+
+    if (p.isGrounded)
+        cout << "On Ground / Platform\n";
+    else
+        cout << "In Air\n";
+
+    cout << "----------------------\n";
+}
+
+// Main game
+int main() {
+
+    Player player;
+
+    // Create multiple platforms
+    vector<Platform> platforms = {
+        {50, 220, 120},
+        {200, 170, 120},
+        {350, 120, 120}
+    };
+
+    cout << "2D PLATFORMER PHYSICS\n";
+
+    cout << "\nControls:\n";
+    cout << "A = Move Left\n";
+    cout << "D = Move Right\n";
+    cout << "J = Jump\n";
+    cout << "S = Wait / Physics Update\n";
+    cout << "Q = Quit\n";
+
+    string command;
+
+    while (true) {
+
+        cout << "\nEnter command: ";
+        cin >> command;
+
+        if (command == "q" || command == "Q") {
+            cout << "Game Over!\n";
+            break;
+        }
+
+        // Horizontal movement
+        if (command == "a" || command == "A") {
+            player.x -= 10;
+        }
+
+        if (command == "d" || command == "D") {
+            player.x += 10;
+        }
+
+        // Jump
+        if (command == "j" || command == "J") {
+            jump(player);
+        }
+
+        // Keep player inside the game area
+        player.x = max(0.0, min(player.x, 480.0));
+
+        // Update physics
+        updatePhysics(player, platforms, DT);
+
+        // Display information
+        display(player);
+    }
+
+    return 0;
+}
+```
